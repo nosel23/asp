@@ -1,0 +1,205 @@
+✅ Câu 1: Tạo Model Nhanvien
+
+📁 Models/Nhanvien.cs
+
+using System;
+
+namespace YourProject.Models
+{
+    public class Nhanvien
+    {
+        public string manv { get; set; }
+        public string hoten { get; set; }
+        public string diachi { get; set; }
+        public int songaylam { get; set; }
+        public double luongngay { get; set; }
+
+        public double tienluong
+        {
+            get { return songaylam * luongngay; }
+        }
+    }
+}
+✅ Câu 2: Controller + Danh sách nhân viên
+
+📁 Controllers/QuanlyNhanvienController.cs
+
+using System.Collections.Generic;
+using System.Web.Mvc;
+using YourProject.Models;
+
+namespace YourProject.Controllers
+{
+    public class QuanlyNhanvienController : Controller
+    {
+        public List<Nhanvien> danhsach = new List<Nhanvien>();
+
+        public QuanlyNhanvienController()
+        {
+            danhsach.Add(new Nhanvien { manv = "Nv01", hoten = "Nguyễn Văn Anh", diachi = "Hà Nội", songaylam = 15, luongngay = 200000 });
+            danhsach.Add(new Nhanvien { manv = "Nv02", hoten = "Lê Thu Hà", diachi = "Hải Phòng", songaylam = 27, luongngay = 250000 });
+            danhsach.Add(new Nhanvien { manv = "Nv03", hoten = "Nguyễn Văn Hoàng", diachi = "Hà Nội", songaylam = 18, luongngay = 250000 });
+            danhsach.Add(new Nhanvien { manv = "Nv04", hoten = "Trần Thu Hương", diachi = "Hải Phòng", songaylam = 25, luongngay = 190000 });
+            danhsach.Add(new Nhanvien { manv = "Nv05", hoten = "Ngô Phương Thảo", diachi = "Quảng Ninh", songaylam = 20, luongngay = 180000 });
+        }
+    }
+}
+✅ Câu 3: Hiển thị 2 danh sách
+
+📌 Thêm vào controller:
+
+public ActionResult HienThiDanhSach()
+{
+    var ds1 = danhsach.FindAll(nv => nv.songaylam < 20);
+    var ds2 = danhsach.FindAll(nv => nv.luongngay > 190000);
+
+    ViewBag.DS1 = ds1;
+    ViewBag.DS2 = ds2;
+
+    return View();
+}
+
+📁 Views/QuanlyNhanvien/HienThiDanhSach.cshtml
+
+@{
+    var ds1 = ViewBag.DS1;
+    var ds2 = ViewBag.DS2;
+}
+
+<h2>Danh sách 1 (Số ngày làm < 20)</h2>
+<table border="1">
+    <tr><th>Mã</th><th>Họ tên</th></tr>
+    @foreach (var nv in ds1)
+    {
+        <tr>
+            <td>@nv.manv</td>
+            <td>@nv.hoten</td>
+        </tr>
+    }
+</table>
+
+<h2>Danh sách 2 (Lương ngày > 190000)</h2>
+<table border="1">
+    <tr><th>Mã</th><th>Họ tên</th></tr>
+    @foreach (var nv in ds2)
+    {
+        <tr>
+            <td>@nv.manv</td>
+            <td>@nv.hoten</td>
+        </tr>
+    }
+</table>
+✅ Câu 4: Nhập và hiển thị nhân viên
+
+📌 Controller:
+
+[HttpGet]
+public ActionResult Nhap()
+{
+    return View();
+}
+
+[HttpPost]
+public ActionResult Nhap(Nhanvien nv)
+{
+    return RedirectToAction("Xuat", nv);
+}
+
+public ActionResult Xuat(Nhanvien nv)
+{
+    return View(nv);
+}
+
+📁 Views/QuanlyNhanvien/Nhap.cshtml
+
+@model YourProject.Models.Nhanvien
+
+@using (Html.BeginForm())
+{
+    <p>Mã NV: @Html.TextBoxFor(m => m.manv)</p>
+    <p>Họ tên: @Html.TextBoxFor(m => m.hoten)</p>
+
+    <p>Địa chỉ:
+        @Html.DropDownListFor(m => m.diachi,
+            new SelectList(new[] { "Hà Nội", "Hải Phòng", "Quảng Ninh" }))
+    </p>
+
+    <p>Số ngày làm: @Html.TextBoxFor(m => m.songaylam)</p>
+    <p>Lương ngày: @Html.TextBoxFor(m => m.luongngay)</p>
+
+    <button type="submit">Nhập</button>
+}
+
+📁 Views/QuanlyNhanvien/Xuat.cshtml
+
+@model YourProject.Models.Nhanvien
+
+<h2>Thông tin nhân viên</h2>
+<p>Mã: @Model.manv</p>
+<p>Họ tên: @Model.hoten</p>
+<p>Địa chỉ: @Model.diachi</p>
+<p>Tiền lương: @Model.tienluong</p>
+✅ Câu 5: Sửa _Layout.cshtml
+
+📁 Views/Shared/_Layout.cshtml
+
+<div>
+    <a href="/QuanlyNhanvien/HienThiDanhSach">Hiển thị danh sách</a> |
+    <a href="/QuanlyNhanvien/Nhap">Nhập dữ liệu</a>
+</div>
+
+@RenderBody()
+✅ Câu 6: Giao diện theo mẫu
+
+📁 Thêm CSS vào _Layout.cshtml
+
+<style>
+    body {
+        font-family: Calibri;
+        background-color: #c3c3c3;
+    }
+
+    .container {
+        width: 600px;
+        margin: auto;
+        background: white;
+    }
+
+    .header {
+        background-color: #00a2e8;
+        color: white;
+        text-align: center;
+        padding: 20px;
+        font-size: 24px;
+    }
+
+    .menu {
+        background-color: #99d9ea;
+        text-align: center;
+        padding: 10px;
+    }
+
+    .menu a {
+        margin: 0 20px;
+        color: black;
+        text-decoration: none;
+        font-weight: bold;
+    }
+
+    .content {
+        padding: 20px;
+    }
+</style>
+
+<div class="container">
+    <div class="header">Kiểm tra 1</div>
+
+    <div class="menu">
+        <a href="/QuanlyNhanvien/HienThiDanhSach">Hiển thị danh sách</a>
+        <a href="/QuanlyNhanvien/Nhap">Nhập dữ liệu</a>
+    </div>
+
+    <div class="content">
+        @RenderBody()
+    </div>
+</div>
