@@ -1,0 +1,205 @@
+✅ Câu 1: Model Sanpham
+
+📁 Models/Sanpham.cs
+
+using System;
+
+namespace YourProject.Models
+{
+    public class Sanpham
+    {
+        public string masp { get; set; }
+        public string tensanpham { get; set; }
+        public int soluong { get; set; }
+        public double giatien { get; set; }
+        public int giamgia { get; set; } // 1 = có giảm
+
+        public double thanhtien
+        {
+            get
+            {
+                if (giamgia == 1)
+                    return soluong * giatien * 0.9;
+                return soluong * giatien;
+            }
+        }
+    }
+}
+✅ Câu 2: Controller + dữ liệu
+
+📁 Controllers/QuanlySanphamController.cs
+
+using System.Collections.Generic;
+using System.Web.Mvc;
+using YourProject.Models;
+
+namespace YourProject.Controllers
+{
+    public class QuanlySanphamController : Controller
+    {
+        public List<Sanpham> danhsach = new List<Sanpham>();
+
+        public QuanlySanphamController()
+        {
+            danhsach.Add(new Sanpham { masp = "S01", tensanpham = "Sản phẩm 1", soluong = 10, giatien = 100, giamgia = 0 });
+            danhsach.Add(new Sanpham { masp = "S02", tensanpham = "Sản phẩm 2", soluong = 20, giatien = 120, giamgia = 1 });
+            danhsach.Add(new Sanpham { masp = "S03", tensanpham = "Sản phẩm 3", soluong = 15, giatien = 200, giamgia = 1 });
+            danhsach.Add(new Sanpham { masp = "S04", tensanpham = "Sản phẩm 4", soluong = 30, giatien = 150, giamgia = 0 });
+            danhsach.Add(new Sanpham { masp = "S05", tensanpham = "Sản phẩm 5", soluong = 20, giatien = 50, giamgia = 1 });
+        }
+    }
+}
+✅ Câu 3: Hiển thị 2 danh sách
+
+📌 Controller:
+
+public ActionResult HienThiDanhSach()
+{
+    var ds1 = danhsach.FindAll(sp => sp.giatien > 100);
+    var ds2 = danhsach.FindAll(sp => sp.giamgia == 1);
+
+    ViewBag.DS1 = ds1;
+    ViewBag.DS2 = ds2;
+
+    return View();
+}
+
+📁 Views/QuanlySanpham/HienThiDanhSach.cshtml
+
+@{
+    var ds1 = ViewBag.DS1;
+    var ds2 = ViewBag.DS2;
+}
+
+<h3>Danh sách giá > 100</h3>
+<table border="1">
+<tr><th>Mã</th><th>Tên</th></tr>
+@foreach (var sp in ds1)
+{
+    <tr>
+        <td>@sp.masp</td>
+        <td>@sp.tensanpham</td>
+    </tr>
+}
+</table>
+
+<h3>Danh sách giảm giá</h3>
+<table border="1">
+<tr><th>Mã</th><th>Tên</th></tr>
+@foreach (var sp in ds2)
+{
+    <tr>
+        <td>@sp.masp</td>
+        <td>@sp.tensanpham</td>
+    </tr>
+}
+</table>
+✅ Câu 4: Nhập + Xuất sản phẩm
+
+📌 Controller:
+
+[HttpGet]
+public ActionResult ThemSanPham()
+{
+    return View();
+}
+
+[HttpPost]
+public ActionResult ThemSanPham(Sanpham sp)
+{
+    return RedirectToAction("Xuat", sp);
+}
+
+public ActionResult Xuat(Sanpham sp)
+{
+    return View(sp);
+}
+
+📁 View Nhập (ThemSanPham.cshtml)
+
+@model YourProject.Models.Sanpham
+
+@using (Html.BeginForm())
+{
+    <p>Mã SP: @Html.TextBoxFor(m => m.masp)</p>
+    <p>Tên SP: @Html.TextBoxFor(m => m.tensanpham)</p>
+    <p>Số lượng: @Html.TextBoxFor(m => m.soluong)</p>
+    <p>Giá tiền: @Html.TextBoxFor(m => m.giatien)</p>
+
+    <p>Giảm giá:
+        @Html.RadioButtonFor(m => m.giamgia, 1) Có
+        @Html.RadioButtonFor(m => m.giamgia, 0) Không
+    </p>
+
+    <button type="submit">Thêm</button>
+}
+
+📁 View Xuất (Xuat.cshtml)
+
+@model YourProject.Models.Sanpham
+
+<h2>Thông tin sản phẩm</h2>
+<p>Mã: @Model.masp</p>
+<p>Tên: @Model.tensanpham</p>
+<p>Thành tiền: @Model.thanhtien</p>
+✅ Câu 5: Sửa _Layout.cshtml
+<div>
+    <a href="/QuanlySanpham/ThemSanPham">Thêm sản phẩm</a> |
+    <a href="/QuanlySanpham/HienThiDanhSach">Hiển thị danh sách</a>
+</div>
+
+@RenderBody()
+✅ Câu 6: Giao diện theo mẫu
+
+📌 CSS + Layout:
+
+<style>
+    body {
+        font-family: Calibri;
+        background-color: #c3c3c3;
+    }
+
+    .container {
+        width: 650px;
+        margin: auto;
+        background: white;
+    }
+
+    .header {
+        background-color: #3f48cc;
+        color: white;
+        text-align: center;
+        padding: 20px;
+        font-size: 22px;
+    }
+
+    .menu {
+        background-color: #6871d7;
+        text-align: right;
+        padding: 10px;
+    }
+
+    .menu a {
+        color: white;
+        margin-left: 20px;
+        text-decoration: none;
+        font-weight: bold;
+    }
+
+    .content {
+        padding: 20px;
+    }
+</style>
+
+<div class="container">
+    <div class="header">KIỂM TRA 1 - ASP.NET</div>
+
+    <div class="menu">
+        <a href="/QuanlySanpham/ThemSanPham">Thêm sản phẩm</a>
+        <a href="/QuanlySanpham/HienThiDanhSach">Hiển thị danh sách</a>
+    </div>
+
+    <div class="content">
+        @RenderBody()
+    </div>
+</div>
